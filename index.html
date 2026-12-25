@@ -2,19 +2,51 @@
 <html lang="fr" class="dark h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#ecf1f8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#060911" media="(prefers-color-scheme: dark)">
+    <meta id="themeColorMeta" name="theme-color" content="#060911">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PiloteSanté">
+    <meta name="color-scheme" content="dark light">
     <title>PiloteSanté v2 — Suite Direction EMS & Sanitaire</title>
+
+    <!-- Early theme restore (prevents flash of wrong theme) -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('pilotesante_theme');
+                var root = document.documentElement;
+                if (saved === 'light') {
+                    root.classList.remove('dark');
+                    root.classList.add('light');
+                    root.setAttribute('data-theme', 'light');
+                } else {
+                    root.classList.add('dark');
+                    root.classList.remove('light');
+                    root.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
+            future: {
+                hoverOnlyWhenSupported: true
+            },
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+                        mono: ['SF Mono', 'ui-monospace', 'JetBrains Mono', 'Menlo', 'monospace'],
                     },
                     colors: {
                         brand: {
@@ -40,129 +72,825 @@
     <!-- Three.js Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-    <!-- CSS Custom Styles & OKLCH Theme Rules -->
+    <!-- Apple Liquid Glass (Yadokari 0.1) + Bento Executive Dashboard (Admin V45) -->
     <style>
-        :root {
-            --bg-base: oklch(0.12 0.03 260);
-            --glass-bg: oklch(0.18 0.04 260 / 0.65);
-            --glass-border: oklch(0.99 0 0 / 0.12);
-            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-            --text-main: oklch(0.96 0.01 260);
-            --text-muted: oklch(0.75 0.03 260);
-            --accent-primary: oklch(0.65 0.22 270);
-            --accent-emerald: oklch(0.72 0.18 165);
-            --accent-amber: oklch(0.78 0.18 75);
+        :root,
+        html.dark {
+            --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+            --dur-view: 440ms;
+            --dur-modal: 420ms;
+            --dur-press: 120ms;
+
+            /* Obsidienne Polaire (Dark Liquid Glass) */
+            --bg-base: #060911;
+            --bg-mesh-1: radial-gradient(62rem 44rem at 10% -8%, rgba(79, 108, 255, 0.28), transparent 62%);
+            --bg-mesh-2: radial-gradient(54rem 40rem at 92% 14%, rgba(16, 185, 129, 0.19), transparent 60%);
+            --bg-mesh-3: radial-gradient(48rem 38rem at 50% 108%, rgba(139, 92, 246, 0.17), transparent 64%);
+            --bg-mesh-4: radial-gradient(36rem 28rem at 82% 84%, rgba(245, 158, 11, 0.11), transparent 66%);
+
+            --glass-bg: rgba(16, 21, 34, 0.56);
+            --glass-bg-elevated: rgba(24, 30, 48, 0.72);
+            --glass-bg-soft: rgba(255, 255, 255, 0.055);
+            --glass-bg-dock: rgba(14, 18, 30, 0.68);
+            --glass-border: rgba(255, 255, 255, 0.11);
+            --glass-border-strong: rgba(255, 255, 255, 0.18);
+            --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.15), inset 0 -0.5px 0 0 rgba(255, 255, 255, 0.04);
+            --glass-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.62), 0 6px 18px -6px rgba(0, 0, 0, 0.36);
+            --glass-shadow-hover: 0 28px 60px -18px rgba(0, 0, 0, 0.70), 0 0 0 1px rgba(129, 140, 248, 0.24);
+            --glass-blur: blur(26px) saturate(185%);
+
+            --text-main: #f4f7fb;
+            --text-secondary: #cbd5e1;
+            --text-muted: #93a1b8;
+            --accent-primary: #6c82ff;
+            --accent-cobalt: #4f7cff;
+            --accent-emerald: #10b981;
+            --accent-violet: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+
+            /* Subtle Bento KPI Tints (Admin V45) */
+            --kpi-cobalt-bg: linear-gradient(145deg, rgba(59, 130, 246, 0.18), rgba(18, 23, 38, 0.64));
+            --kpi-cobalt-ring: rgba(96, 165, 250, 0.26);
+            --kpi-emerald-bg: linear-gradient(145deg, rgba(16, 185, 129, 0.17), rgba(18, 23, 38, 0.64));
+            --kpi-emerald-ring: rgba(52, 211, 153, 0.26);
+            --kpi-violet-bg: linear-gradient(145deg, rgba(139, 92, 246, 0.19), rgba(18, 23, 38, 0.64));
+            --kpi-violet-ring: rgba(167, 139, 250, 0.26);
+            --kpi-amber-bg: linear-gradient(145deg, rgba(245, 158, 11, 0.16), rgba(18, 23, 38, 0.64));
+            --kpi-amber-ring: rgba(251, 191, 36, 0.25);
+
+            --dock-active-bg: linear-gradient(145deg, rgba(108, 130, 255, 0.34), rgba(99, 102, 241, 0.20));
+            --dock-active-border: rgba(165, 180, 252, 0.36);
+            --dock-active-color: #eef2ff;
+            --modal-backdrop: rgba(3, 6, 14, 0.66);
+            --orb-opacity: 0.26;
+            --divider-color: rgba(255, 255, 255, 0.09);
+            --scrollbar-thumb: rgba(148, 163, 184, 0.34);
+            --scrollbar-thumb-hover: rgba(129, 140, 248, 0.62);
+            --canvas-bg: rgba(7, 11, 20, 0.68);
+        }
+
+        /* Givre Céleste (Light Liquid Glass) */
+        html.light {
+            --bg-base: #eaf0f8;
+            --bg-mesh-1: radial-gradient(62rem 44rem at 8% -6%, rgba(96, 165, 250, 0.34), transparent 62%);
+            --bg-mesh-2: radial-gradient(54rem 40rem at 92% 10%, rgba(52, 211, 153, 0.24), transparent 60%);
+            --bg-mesh-3: radial-gradient(48rem 38rem at 52% 108%, rgba(167, 139, 250, 0.24), transparent 64%);
+            --bg-mesh-4: radial-gradient(38rem 30rem at 84% 86%, rgba(251, 191, 36, 0.16), transparent 66%);
+
+            --glass-bg: rgba(255, 255, 255, 0.64);
+            --glass-bg-elevated: rgba(255, 255, 255, 0.84);
+            --glass-bg-soft: rgba(15, 23, 42, 0.045);
+            --glass-bg-dock: rgba(255, 255, 255, 0.84);
+            --glass-border: rgba(15, 23, 42, 0.08);
+            --glass-border-strong: rgba(15, 23, 42, 0.14);
+            --glass-specular: inset 0 1px 0 0 rgba(255, 255, 255, 0.94), inset 0 -0.5px 0 0 rgba(15, 23, 42, 0.05);
+            --glass-shadow: 0 20px 44px -20px rgba(15, 23, 42, 0.18), 0 4px 14px -6px rgba(15, 23, 42, 0.09);
+            --glass-shadow-hover: 0 26px 56px -18px rgba(37, 99, 235, 0.18), 0 0 0 1px rgba(79, 108, 255, 0.22);
+            --glass-blur: blur(26px) saturate(190%);
+
+            --text-main: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #5b6b82;
+            --accent-primary: #4355e8;
+            --accent-cobalt: #2563eb;
+            --accent-emerald: #059669;
+            --accent-violet: #7c3aed;
+            --accent-amber: #d97706;
+            --accent-rose: #e11d48;
+
+            /* Subtle Bento KPI Tints (Light Mode) */
+            --kpi-cobalt-bg: linear-gradient(145deg, rgba(219, 234, 254, 0.78), rgba(255, 255, 255, 0.74));
+            --kpi-cobalt-ring: rgba(59, 130, 246, 0.22);
+            --kpi-emerald-bg: linear-gradient(145deg, rgba(209, 250, 229, 0.78), rgba(255, 255, 255, 0.74));
+            --kpi-emerald-ring: rgba(16, 185, 129, 0.22);
+            --kpi-violet-bg: linear-gradient(145deg, rgba(237, 233, 254, 0.80), rgba(255, 255, 255, 0.74));
+            --kpi-violet-ring: rgba(139, 92, 246, 0.22);
+            --kpi-amber-bg: linear-gradient(145deg, rgba(254, 243, 199, 0.80), rgba(255, 255, 255, 0.74));
+            --kpi-amber-ring: rgba(245, 158, 11, 0.25);
+
+            --dock-active-bg: linear-gradient(145deg, rgba(67, 85, 232, 0.16), rgba(99, 102, 241, 0.10));
+            --dock-active-border: rgba(67, 85, 232, 0.28);
+            --dock-active-color: #2e3dc4;
+            --modal-backdrop: rgba(15, 23, 42, 0.34);
+            --orb-opacity: 0.22;
+            --divider-color: rgba(15, 23, 42, 0.08);
+            --scrollbar-thumb: rgba(100, 116, 139, 0.32);
+            --scrollbar-thumb-hover: rgba(67, 85, 232, 0.52);
+            --canvas-bg: rgba(238, 244, 255, 0.75);
         }
 
         .high-contrast {
             --bg-base: #000000 !important;
-            --glass-bg: #0d0d0d !important;
+            --bg-mesh-1: none !important;
+            --bg-mesh-2: none !important;
+            --bg-mesh-3: none !important;
+            --bg-mesh-4: none !important;
+            --glass-bg: #0c0c0c !important;
+            --glass-bg-elevated: #111111 !important;
+            --glass-bg-dock: #0a0a0a !important;
             --glass-border: #ffffff !important;
+            --glass-border-strong: #ffffff !important;
+            --glass-specular: none !important;
             --text-main: #ffffff !important;
-            --text-muted: #e0e0e0 !important;
+            --text-secondary: #f2f2f2 !important;
+            --text-muted: #e5e5e5 !important;
             --accent-primary: #ffff00 !important;
             --accent-emerald: #00ff00 !important;
             --accent-amber: #ffaa00 !important;
+            --orb-opacity: 0 !important;
+            --kpi-cobalt-bg: #111111 !important;
+            --kpi-emerald-bg: #111111 !important;
+            --kpi-violet-bg: #111111 !important;
+            --kpi-amber-bg: #111111 !important;
+        }
+
+        /* Strict Mobile-Native Baseline */
+        html {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            overscroll-behavior: none;
+            background-color: var(--bg-base);
         }
 
         body {
             background-color: var(--bg-base);
+            background-image: var(--bg-mesh-1), var(--bg-mesh-2), var(--bg-mesh-3), var(--bg-mesh-4);
+            background-attachment: fixed;
             color: var(--text-main);
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', system-ui, sans-serif;
             overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 460ms var(--ease-apple), color 360ms var(--ease-apple);
         }
 
-        /* Ambient Liquid Glass Orbs */
+        /* Tight Apple negative tracking on headings */
+        h1, h2, h3 {
+            letter-spacing: -0.024em;
+        }
+        h4 {
+            letter-spacing: -0.012em;
+        }
+
+        /* Minimum 16px on form controls to eliminate iOS auto-zoom */
+        input,
+        textarea,
+        select {
+            font-size: 16px !important;
+            line-height: 1.4;
+        }
+        input[type="range"] {
+            min-height: 36px;
+        }
+
+        /* Touch optimization & selective user-select ONLY on controls */
+        button,
+        a,
+        input,
+        textarea,
+        select,
+        [role="tab"],
+        .glass-card-interactive,
+        .bento-kpi {
+            touch-action: manipulation;
+        }
+
+        button,
+        nav,
+        [role="tab"],
+        .dock-item {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Scroll containment on inner scroll regions */
+        #modalCard,
+        #cnrMemoBox,
+        .overflow-x-auto,
+        .overflow-y-auto {
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* App Shell with 100dvh & safe-area insets */
+        .app-shell {
+            min-height: 100dvh;
+            padding-top: calc(12px + env(safe-area-inset-top));
+            padding-left: max(12px, env(safe-area-inset-left));
+            padding-right: max(12px, env(safe-area-inset-right));
+            padding-bottom: calc(96px + env(safe-area-inset-bottom));
+        }
+
+        @media (min-width: 768px) {
+            .app-shell {
+                padding-top: calc(20px + env(safe-area-inset-top));
+                padding-left: max(24px, env(safe-area-inset-left));
+                padding-right: max(24px, env(safe-area-inset-right));
+                padding-bottom: calc(36px + env(safe-area-inset-bottom));
+            }
+        }
+
+        /* Ambient Liquid Glass Orbs (subtle atmospheric depth) */
         .glass-orb {
             position: fixed;
-            border-radius: 50%;
-            filter: blur(90px);
-            opacity: 0.35;
+            border-radius: 9999px;
+            filter: blur(95px);
+            opacity: var(--orb-opacity);
             pointer-events: none;
             z-index: 0;
-            animation: orbFloat 22s infinite alternate ease-in-out;
+            animation: orbFloat 26s infinite alternate ease-in-out;
+            will-change: transform;
         }
 
         @keyframes orbFloat {
-            0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(60px, -40px) scale(1.15); }
-            100% { transform: translate(-40px, 50px) scale(0.95); }
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(44px, -30px, 0) scale(1.1); }
+            100% { transform: translate3d(-32px, 38px, 0) scale(0.95); }
         }
 
-        /* Glassmorphism Card Style */
+        /* True Apple Liquid Glass Card (Yadokari 0.1) */
         .glass-card {
             background: var(--glass-bg);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
             border: 1px solid var(--glass-border);
-            box-shadow: var(--glass-shadow);
-            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: var(--glass-specular), var(--glass-shadow);
+            transition:
+                transform 360ms var(--ease-apple),
+                border-color 320ms var(--ease-apple),
+                box-shadow 380ms var(--ease-apple),
+                background-color 380ms var(--ease-apple);
+        }
+
+        .glass-card-elevated {
+            background: var(--glass-bg-elevated);
+            backdrop-filter: blur(28px) saturate(195%);
+            -webkit-backdrop-filter: blur(28px) saturate(195%);
+            border: 1px solid var(--glass-border-strong);
+            box-shadow: var(--glass-specular), var(--glass-shadow);
         }
 
         .glass-card-interactive {
             cursor: pointer;
         }
 
-        .glass-card-interactive:active {
-            transform: scale(0.98);
+        /* Bento Executive KPI Card (Admin Dashboard V45) */
+        .bento-kpi {
+            position: relative;
+            border-radius: 22px;
+            padding: 16px 18px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            box-shadow: var(--glass-specular), var(--glass-shadow);
+            overflow: hidden;
+            text-align: left;
+            transition:
+                transform 320ms var(--ease-apple),
+                box-shadow 360ms var(--ease-apple),
+                border-color 300ms var(--ease-apple);
         }
 
-        .glass-card-interactive:hover {
-            border-color: oklch(0.75 0.18 270 / 0.4);
-            box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.2);
+        .bento-kpi::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, transparent 42%);
+            opacity: 0.7;
+        }
+        html.light .bento-kpi::before {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, transparent 45%);
         }
 
-        /* Concentric Inner Radius Utilities (Enforcing Outer - Padding = Inner) */
-        .outer-card-24 { border-radius: 24px; padding: 16px; }
-        .inner-box-16 { border-radius: 16px; }
+        .bento-kpi--cobalt { background: var(--kpi-cobalt-bg); border-color: var(--kpi-cobalt-ring); }
+        .bento-kpi--emerald { background: var(--kpi-emerald-bg); border-color: var(--kpi-emerald-ring); }
+        .bento-kpi--violet { background: var(--kpi-violet-bg); border-color: var(--kpi-violet-ring); }
+        .bento-kpi--amber { background: var(--kpi-amber-bg); border-color: var(--kpi-amber-ring); }
 
-        .outer-card-20 { border-radius: 20px; padding: 12px; }
-        .inner-box-12 { border-radius: 12px; }
+        .bento-kpi-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+        .bento-kpi--cobalt .bento-kpi-icon { background: rgba(59, 130, 246, 0.20); color: #60a5fa; }
+        .bento-kpi--emerald .bento-kpi-icon { background: rgba(16, 185, 129, 0.20); color: #34d399; }
+        .bento-kpi--violet .bento-kpi-icon { background: rgba(139, 92, 246, 0.22); color: #a78bfa; }
+        .bento-kpi--amber .bento-kpi-icon { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
 
-        .outer-card-16 { border-radius: 16px; padding: 8px; }
-        .inner-box-8 { border-radius: 8px; }
+        html.light .bento-kpi--cobalt .bento-kpi-icon { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; }
+        html.light .bento-kpi--emerald .bento-kpi-icon { background: rgba(5, 150, 105, 0.14); color: #047857; }
+        html.light .bento-kpi--violet .bento-kpi-icon { background: rgba(124, 58, 237, 0.14); color: #6d28d9; }
+        html.light .bento-kpi--amber .bento-kpi-icon { background: rgba(217, 119, 6, 0.15); color: #b45309; }
 
-        /* Custom Monospace Numbers */
-        .num-mono {
-            font-family: 'JetBrains Mono', monospace;
+        .bento-kpi-value {
             font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+        }
+        .bento-kpi-label {
+            color: var(--text-muted);
+        }
+
+        /* Floating Liquid Glass Mobile Dock */
+        .mobile-dock-wrap {
+            bottom: calc(10px + env(safe-area-inset-bottom));
+            left: max(10px, env(safe-area-inset-left));
+            right: max(10px, env(safe-area-inset-right));
+        }
+
+        .mobile-dock {
+            background: var(--glass-bg-dock);
+            backdrop-filter: blur(28px) saturate(195%);
+            -webkit-backdrop-filter: blur(28px) saturate(195%);
+            border: 1px solid var(--glass-border-strong);
+            box-shadow: var(--glass-specular), 0 18px 42px -12px rgba(0, 0, 0, 0.45);
+            border-radius: 26px;
+            padding: 6px;
+            gap: 2px;
+        }
+        html.light .mobile-dock {
+            box-shadow: var(--glass-specular), 0 18px 38px -14px rgba(15, 23, 42, 0.22);
+        }
+
+        .dock-item {
+            flex: 1 1 0%;
+            min-width: 0;
+            min-height: 48px;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 5px 2px;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            transition:
+                transform var(--dur-press) ease-out,
+                background-color 320ms var(--ease-apple),
+                color 260ms var(--ease-apple),
+                border-color 280ms var(--ease-apple);
+        }
+
+        .dock-item--active {
+            background: var(--dock-active-bg);
+            border-color: var(--dock-active-border);
+            color: var(--dock-active-color);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            font-weight: 700;
+        }
+
+        .dock-item span {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 9.5px;
+            line-height: 1.05;
+            letter-spacing: -0.01em;
+        }
+
+        /* Sidebar Navigation Pills */
+        .nav-pill {
+            border-radius: 15px;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            transition:
+                transform var(--dur-press) ease-out,
+                background-color 320ms var(--ease-apple),
+                color 260ms var(--ease-apple),
+                border-color 300ms var(--ease-apple),
+                box-shadow 340ms var(--ease-apple);
+        }
+        .nav-pill--active {
+            background: linear-gradient(135deg, rgba(79, 108, 255, 0.92), rgba(99, 102, 241, 0.86));
+            color: #ffffff !important;
+            border-color: rgba(199, 210, 254, 0.38);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 28px -10px rgba(79, 108, 255, 0.55);
+        }
+
+        /* Header Pill Actions */
+        .header-pill {
+            min-height: 40px;
+            border-radius: 14px;
+            background: var(--glass-bg-soft);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            transition:
+                transform var(--dur-press) ease-out,
+                background-color 280ms var(--ease-apple),
+                border-color 280ms var(--ease-apple);
+        }
+        html.light .header-pill {
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        /* Brand Title Gradient */
+        .brand-title {
+            background: linear-gradient(120deg, #ffffff 0%, #dce6ff 55%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        html.light .brand-title {
+            background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 60%, #4338ca 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .high-contrast .brand-title {
+            background: none !important;
+            -webkit-text-fill-color: #ffffff !important;
+            color: #ffffff !important;
+        }
+
+        /* Instant Tactile Press Feedback */
+        button:active,
+        .glass-card-interactive:active,
+        .bento-kpi:active,
+        .dock-item:active,
+        .nav-pill:active,
+        .header-pill:active {
+            transform: scale(0.97) !important;
+            transition: transform var(--dur-press) ease-out !important;
+        }
+
+        /* ALL :hover strictly gated behind fine pointer capability */
+        @media (hover: hover) and (pointer: fine) {
+            .glass-card-interactive:hover {
+                transform: translateY(-2px);
+                border-color: rgba(129, 140, 248, 0.36);
+                box-shadow: var(--glass-specular), var(--glass-shadow-hover);
+            }
+            .bento-kpi:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--glass-specular), var(--glass-shadow-hover);
+            }
+            .nav-pill:not(.nav-pill--active):hover {
+                background: var(--glass-bg-soft);
+                color: var(--text-main);
+                border-color: var(--glass-border);
+            }
+            .header-pill:hover {
+                background: rgba(129, 140, 248, 0.14);
+                border-color: rgba(129, 140, 248, 0.32);
+            }
+            .dock-item:not(.dock-item--active):hover {
+                color: var(--text-main);
+                background: var(--glass-bg-soft);
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--scrollbar-thumb-hover);
+            }
+            .hover-border-accent:hover {
+                border-color: rgba(129, 140, 248, 0.42);
+            }
+        }
+
+        /* Concentric Continuous Rounded Corners (Outer - Padding = Inner) */
+        .outer-card-24 { border-radius: 26px; padding: 18px; }
+        .inner-box-16 { border-radius: 16px; }
+        .outer-card-20 { border-radius: 22px; padding: 15px; }
+        .inner-box-12 { border-radius: 12px; }
+        .outer-card-16 { border-radius: 18px; padding: 12px; }
+        .inner-box-8 { border-radius: 10px; }
+
+        @media (min-width: 640px) {
+            .outer-card-24 { padding: 24px; }
+            .outer-card-20 { padding: 18px; }
+        }
+
+        /* Tabular Numbers */
+        .num-mono {
+            font-family: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, monospace;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
+        }
+
+        /* Fluid 3D Stage */
+        .three-stage {
+            background: var(--canvas-bg);
+            border: 1px solid var(--glass-border-strong);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 12px 30px rgba(0, 0, 0, 0.18);
         }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Slow, Fluid, Perfected Motion (Apple + Emil) */
+        .view-enter {
+            animation: viewEnter var(--dur-view) var(--ease-apple) forwards;
+            will-change: opacity, transform, filter;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: oklch(0.4 0.05 260 / 0.5);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: oklch(0.6 0.15 270 / 0.8);
+        @keyframes viewEnter {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.985);
+                filter: blur(4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
         }
 
-        /* Modal Backdrop Entrance */
+        /* Modal Control Center Materialize */
+        #modalOverlay {
+            background: var(--modal-backdrop);
+            backdrop-filter: blur(14px) saturate(140%);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+            transition: opacity 320ms var(--ease-apple);
+        }
+        .modal-backdrop-enter {
+            animation: backdropFade 320ms var(--ease-apple) forwards;
+        }
+        @keyframes backdropFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
         .modal-animate-enter {
-            animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: modalIn var(--dur-modal) var(--ease-apple) forwards;
+            will-change: opacity, transform, filter;
         }
         @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.96);
+                filter: blur(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
         }
 
-        /* Staggered Item Animation Delay */
+        /* Toast animate without breaking centered mobile transform */
+        .toast-animate-enter {
+            animation: toastIn 360ms var(--ease-apple) forwards;
+        }
+        @keyframes toastIn {
+            from { opacity: 0; translate: 0 8px; }
+            to { opacity: 1; translate: 0 0; }
+        }
+
+        /* Tighter tabular numerals for executive KPIs */
+        .kpi-tabular {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1;
+            letter-spacing: -0.035em;
+        }
+
+        /* Staggered Bento / Card Reveals (52ms step, non-blocking) */
         .stagger-item {
             opacity: 0;
-            animation: staggerFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            animation-delay: calc(var(--i, 0) * 35ms);
+            animation: staggerFadeIn 460ms var(--ease-apple) forwards;
+            animation-delay: calc(var(--i, 0) * 52ms);
         }
         @keyframes staggerFadeIn {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Toast Fluid Entrance */
+        .toast-glass {
+            background: var(--glass-bg-elevated);
+            backdrop-filter: blur(26px) saturate(190%);
+            -webkit-backdrop-filter: blur(26px) saturate(190%);
+            border: 1px solid var(--glass-border-strong);
+            color: var(--text-main);
+            box-shadow: var(--glass-specular), 0 20px 44px -16px rgba(0, 0, 0, 0.45);
+            bottom: calc(82px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+        @media (min-width: 768px) {
+            .toast-glass {
+                bottom: auto;
+                left: auto;
+                transform: none;
+                top: calc(18px + env(safe-area-inset-top));
+                right: max(20px, env(safe-area-inset-right));
+            }
+        }
+
+        /* Light Mode ("Givre Céleste") contrast-safe adaptation for dynamic JS template utilities */
+        html.light #mainContent h2,
+        html.light #mainContent h3,
+        html.light #mainContent h4,
+        html.light #modalContent h2,
+        html.light #modalContent h3,
+        html.light #modalContent h4,
+        html.light #gdprBanner h4 {
+            color: #0f172a;
+        }
+        html.light #mainContent .text-white:not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-rose-600"]):not([class*="bg-amber-600"]):not(.keep-white),
+        html.light #modalContent .text-white:not([class*="bg-indigo-600"]):not([class*="bg-emerald-600"]):not([class*="bg-rose-600"]):not(.keep-white) {
+            color: #0f172a;
+        }
+        html.light #mainContent button.bg-indigo-600,
+        html.light #mainContent button.bg-emerald-600,
+        html.light #modalContent button.bg-indigo-600,
+        html.light #gdprBanner button.bg-indigo-600,
+        html.light #mainContent span.bg-indigo-600 {
+            color: #ffffff !important;
+        }
+        html.light #mainContent .text-slate-200,
+        html.light #modalContent .text-slate-200 {
+            color: #1e293b;
+        }
+        html.light #mainContent .text-slate-300,
+        html.light #modalContent .text-slate-300,
+        html.light #gdprBanner .text-slate-300,
+        html.light header .text-slate-400,
+        html.light aside .text-slate-400,
+        html.light #mainContent .text-slate-400,
+        html.light #modalContent .text-slate-400 {
+            color: #475569;
+        }
+        html.light #mainContent .text-indigo-100,
+        html.light #mainContent .text-indigo-200,
+        html.light #modalContent .text-indigo-200,
+        html.light aside .text-indigo-200 {
+            color: #312e81;
+        }
+        html.light #mainContent .text-indigo-300,
+        html.light #mainContent .text-indigo-400,
+        html.light #modalContent .text-indigo-300,
+        html.light #modalContent .text-indigo-400,
+        html.light header .text-indigo-300 {
+            color: #3730a3;
+        }
+        html.light #mainContent .text-emerald-100,
+        html.light #mainContent .text-emerald-200,
+        html.light #mainContent .text-emerald-300,
+        html.light #mainContent .text-emerald-400,
+        html.light #modalContent .text-emerald-300,
+        html.light header .text-emerald-300 {
+            color: #065f46;
+        }
+        html.light #mainContent .text-amber-100,
+        html.light #mainContent .text-amber-200,
+        html.light #mainContent .text-amber-300,
+        html.light #mainContent .text-amber-400,
+        html.light #modalContent .text-amber-100,
+        html.light #modalContent .text-amber-300,
+        html.light header .text-amber-400 {
+            color: #92400e;
+        }
+        html.light #mainContent .text-rose-200,
+        html.light #mainContent .text-rose-300,
+        html.light #mainContent .text-rose-400,
+        html.light #modalContent .text-rose-300,
+        html.light header .text-rose-300 {
+            color: #9f1239;
+        }
+        html.light #mainContent .bg-white\/5,
+        html.light #modalContent .bg-white\/5,
+        html.light #mainContent .bg-white\/10,
+        html.light #modalContent .bg-white\/10,
+        html.light #gdprBanner .bg-white\/10 {
+            background-color: rgba(255, 255, 255, 0.56);
+        }
+        html.light #mainContent input[type="text"],
+        html.light #mainContent input[type="number"],
+        html.light #modalContent input {
+            background-color: rgba(255, 255, 255, 0.85) !important;
+            color: #0f172a !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+        }
+        html.light #mainContent input::placeholder,
+        html.light #modalContent input::placeholder {
+            color: #64748b !important;
+        }
+        html.light #mainContent .bg-black\/40,
+        html.light #mainContent .bg-black\/50,
+        html.light #modalContent .bg-black\/50 {
+            background-color: rgba(15, 23, 42, 0.055);
+            color: #1e293b;
+        }
+        html.light #cnrMemoBox {
+            color: #0f172a !important;
+        }
+        html.light #modalContent pre {
+            background-color: #0f172a !important;
+            color: #6ee7b7 !important;
+        }
+        html.light #mainContent .border-white\/10,
+        html.light #mainContent .border-white\/15,
+        html.light #modalContent .border-white\/10,
+        html.light header .border-white\/10 {
+            border-color: rgba(15, 23, 42, 0.10);
+        }
+        html.light #modalCard > button[aria-label="Fermer la fenêtre"] {
+            background-color: rgba(15, 23, 42, 0.08);
+            color: #0f172a;
+        }
+        html.light .bg-indigo-600\/30 {
+            background-color: rgba(79, 70, 229, 0.12);
+        }
+        html.light .bg-rose-500\/10 {
+            background-color: rgba(244, 63, 94, 0.09);
+        }
+        html.light .bg-emerald-500\/10,
+        html.light .bg-emerald-500\/15 {
+            background-color: rgba(16, 185, 129, 0.11);
+        }
+        html.light .bg-amber-500\/10 {
+            background-color: rgba(245, 158, 11, 0.12);
+        }
+        html.light .bg-indigo-500\/10,
+        html.light .bg-indigo-500\/15,
+        html.light .bg-indigo-500\/20 {
+            background-color: rgba(99, 102, 241, 0.11);
+        }
+        html.light .bg-black\/60 {
+            background-color: rgba(255, 255, 255, 0.78);
+            color: #334155;
+        }
+
+        /* Accessibility: Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 200ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 200ms !important;
+                scroll-behavior: auto !important;
+            }
+            .glass-orb {
+                animation: none !important;
+            }
+            .view-enter,
+            .modal-animate-enter,
+            .stagger-item {
+                animation-name: gentleFade !important;
+                transform: none !important;
+                filter: none !important;
+            }
+            @keyframes gentleFade {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            button:active,
+            .glass-card-interactive:active,
+            .bento-kpi:active,
+            .dock-item:active,
+            .nav-pill:active,
+            .header-pill:active {
+                transform: none !important;
+            }
+        }
+
+        /* Accessibility: Reduced Transparency */
+        @media (prefers-reduced-transparency: reduce) {
+            .glass-card,
+            .glass-card-elevated,
+            .bento-kpi,
+            .mobile-dock,
+            .toast-glass,
+            #modalOverlay {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+            :root,
+            html.dark {
+                --glass-bg: #121726;
+                --glass-bg-elevated: #171d2f;
+                --glass-bg-dock: #121726;
+                --modal-backdrop: rgba(3, 6, 14, 0.88);
+            }
+            html.light {
+                --glass-bg: #ffffff;
+                --glass-bg-elevated: #ffffff;
+                --glass-bg-dock: #f8fafc;
+                --modal-backdrop: rgba(15, 23, 42, 0.65);
+            }
         }
     </style>
 </head>
@@ -174,54 +902,63 @@
     <div class="glass-orb w-80 h-80 bg-amber-600 bottom-[-5%] left-[20%]" style="animation-delay: -14s;"></div>
 
     <!-- MAIN APP WRAPPER -->
-    <div id="app" class="relative z-10 flex flex-col min-h-screen max-w-[1600px] mx-auto w-full px-3 sm:px-6 pt-4 pb-28 md:pb-8">
+    <div id="app" class="app-shell relative z-10 flex flex-col max-w-[1600px] mx-auto w-full">
 
         <!-- HEADER TOP BAR -->
-        <header class="glass-card outer-card-20 rounded-2xl mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3 w-full sm:w-auto">
-                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-emerald-400 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-indigo-500/30">
+        <header class="glass-card outer-card-20 mb-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+            <div class="flex items-center gap-3 w-full sm:w-auto min-w-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 via-violet-500 to-emerald-400 flex items-center justify-center text-white text-lg sm:text-xl font-bold shadow-lg shadow-indigo-500/25 shrink-0" style="box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 10px 24px -8px rgba(79,108,255,0.5);">
                     <i class="fa-solid fa-hospital-user"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-100 to-indigo-300">
-                            PiloteSanté <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 num-mono">v2.0</span>
+                        <h1 class="brand-title text-lg sm:text-2xl font-extrabold">
+                            PiloteSanté <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 num-mono align-middle font-bold">v2.0</span>
                         </h1>
-                        <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
-                            <i class="fa-solid fa-graduation-cap mr-1"></i> Master MES (IAE Paris-Est)
+                        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold whitespace-nowrap">
+                            <i class="fa-solid fa-graduation-cap mr-1"></i>Master MES (IAE Paris-Est)
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400 font-medium mt-0.5">Suite de Direction EMS & Sanitaire • Ref. Post MAS / ARS / HAS</p>
+                    <p class="text-xs text-slate-400 font-medium mt-0.5 truncate">Suite de Direction EMS & Sanitaire • Ref. Post MAS / ARS / HAS</p>
                 </div>
             </div>
 
             <!-- HEADER ACTIONS -->
-            <div class="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-3 sm:pt-0 border-white/10">
-                <button onclick="toggleHighContrast()" id="hcBtn" aria-label="Toggle High Contrast Mode" title="Mode Contrôle Accessibilité (WCAG AAA)" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-semibold flex items-center gap-2 transition active:scale-95 border border-white/10">
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end border-t sm:border-t-0 pt-2.5 sm:pt-0 border-white/10 shrink-0 flex-wrap">
+                <button onclick="toggleTheme()" id="themeBtn" aria-label="Basculer thème clair ou sombre" title="Basculer Givre Céleste / Obsidienne Polaire" class="header-pill px-3 py-2 text-xs font-semibold flex items-center gap-2">
+                    <i id="themeIcon" class="fa-solid fa-sun text-amber-400"></i>
+                    <span id="themeLabel" class="hidden sm:inline">Givre Céleste</span>
+                </button>
+                <button onclick="toggleHighContrast()" id="hcBtn" aria-label="Toggle High Contrast Mode" title="Mode Contrôle Accessibilité (WCAG AAA)" class="header-pill px-3 py-2 text-xs font-semibold flex items-center gap-2">
                     <i class="fa-solid fa-circle-half-stroke text-amber-400"></i>
                     <span class="hidden lg:inline">Contraste AAA</span>
                 </button>
-                <button onclick="openGdprModal()" aria-label="Politique RGPD et Conformité" title="Conformité RGPD & CGU" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 text-xs font-semibold flex items-center gap-2 transition active:scale-95 border border-white/10">
+                <button onclick="openGdprModal()" aria-label="Politique RGPD et Conformité" title="Conformité RGPD & CGU" class="header-pill px-3 py-2 text-xs font-semibold flex items-center gap-2">
                     <i class="fa-solid fa-shield-halved text-emerald-400"></i>
                     <span class="hidden lg:inline">Conformité</span>
                 </button>
-                <button onclick="confirmResetData()" aria-label="Réinitialiser les données locales" title="Réinitialiser l'application" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs transition active:scale-95 border border-rose-500/20">
+                <button onclick="confirmResetData()" aria-label="Réinitialiser les données locales" title="Réinitialiser l'application" class="header-pill px-3 py-2 bg-rose-500/10 text-rose-300 text-xs font-semibold border-rose-500/20 flex items-center justify-center">
                     <i class="fa-solid fa-rotate-left"></i>
                 </button>
             </div>
         </header>
 
-        <!-- MAIN LAYOUT (DESKTOP SIDEBAR + CONTENT CONTAINER) -->
-        <div class="flex flex-col md:flex-row gap-6 flex-1 items-start">
+        <!-- EXECUTIVE BENTO KPI STRIP (Admin Dashboard V45) -->
+        <section id="executiveKpiStrip" aria-label="Indicateurs exécutifs" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+            <!-- Populated dynamically by renderExecutiveKpis() -->
+        </section>
 
-            <!-- DESKTOP NAVIGATION SIDEBAR (Hidden on mobile, mobile uses bottom bar) -->
-            <aside class="hidden md:flex flex-col gap-2 w-64 shrink-0 glass-card outer-card-20 rounded-2xl sticky top-4">
-                <div class="text-xs font-bold text-slate-400 uppercase tracking-wider px-3 pt-2 pb-1">Modules de Direction</div>
+        <!-- MAIN LAYOUT (DESKTOP SIDEBAR + CONTENT CONTAINER) -->
+        <div class="flex flex-col md:flex-row gap-5 flex-1 items-start min-w-0">
+
+            <!-- DESKTOP NAVIGATION SIDEBAR (Hidden on mobile, mobile uses floating dock) -->
+            <aside class="hidden md:flex flex-col gap-2 w-64 shrink-0 glass-card outer-card-20 sticky top-5">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-3 pt-1 pb-1">Modules de Direction</div>
                 <nav id="desktopNav" class="flex flex-col gap-1.5" role="tablist">
                     <!-- Nav items dynamically highlighted via JS -->
                 </nav>
-                <div class="mt-4 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-200">
-                    <div class="font-semibold flex items-center gap-1.5 mb-1">
+                <div class="mt-3 p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-200 leading-relaxed">
+                    <div class="font-bold flex items-center gap-1.5 mb-1">
                         <i class="fa-solid fa-lightbulb text-amber-300"></i> Note de Cadrage
                     </div>
                     Conçu pour les directeurs et cadres de santé en prise de poste, audit CPOM ou inspection ARS.
@@ -229,45 +966,45 @@
             </aside>
 
             <!-- TAB CONTENT AREA -->
-            <main id="mainContent" class="flex-1 w-full flex flex-col gap-6">
+            <main id="mainContent" class="flex-1 w-full min-w-0 flex flex-col gap-5">
                 <!-- Content injected dynamically via UI_RENDERERS -->
             </main>
         </div>
     </div>
 
-    <!-- MOBILE FLOATING BOTTOM NAVIGATION BAR -->
-    <div class="md:hidden fixed bottom-3 left-3 right-3 z-40">
-        <nav id="mobileNav" class="glass-card outer-card-16 rounded-2xl flex items-center justify-around p-1.5 shadow-2xl border-white/20">
+    <!-- MOBILE FLOATING LIQUID GLASS DOCK -->
+    <div class="md:hidden fixed mobile-dock-wrap z-40">
+        <nav id="mobileNav" class="mobile-dock flex items-center justify-between" role="tablist" aria-label="Navigation principale">
             <!-- Mobile nav items rendered by JS -->
         </nav>
     </div>
 
     <!-- MODAL OVERLAY WRAPPER -->
-    <div id="modalOverlay" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-        <div id="modalCard" class="glass-card outer-card-24 max-w-3xl w-full max-h-[90vh] overflow-y-auto rounded-3xl relative modal-animate-enter border-indigo-500/30">
-            <button onclick="closeModal()" aria-label="Fermer la fenêtre" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition active:scale-90 z-10">
+    <div id="modalOverlay" onclick="if(event.target === this) closeModal()" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+        <div id="modalCard" class="glass-card-elevated outer-card-24 max-w-3xl w-full max-h-[88dvh] overflow-y-auto rounded-[28px] relative modal-animate-enter">
+            <button onclick="closeModal()" aria-label="Fermer la fenêtre" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center transition z-10 border border-white/15">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <div id="modalContent"></div>
+            <div id="modalContent" class="pt-1"></div>
         </div>
     </div>
 
     <!-- GDPR CONSENT BANNER (FIRST VISIT) -->
-    <div id="gdprBanner" class="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 max-w-md glass-card outer-card-20 rounded-2xl border-indigo-500/40 p-4 shadow-2xl z-50 hidden">
+    <div id="gdprBanner" class="fixed left-3 right-3 md:left-auto md:right-6 max-w-md glass-card-elevated outer-card-20 rounded-[24px] p-4 shadow-2xl z-50 hidden" style="bottom: calc(82px + env(safe-area-inset-bottom));">
         <div class="flex items-start gap-3">
             <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-cookie-bite text-lg"></i>
             </div>
-            <div class="space-y-2">
+            <div class="space-y-2 min-w-0">
                 <h4 class="text-sm font-bold text-white">Respect de la Vie Privée & LocalStorage</h4>
                 <p class="text-xs text-slate-300 leading-relaxed">
                     PiloteSanté v2 fonctionne à 100% en local dans votre navigateur. Aucune donnée nominative ou de santé n'est transmise à des tiers. Nous utilisons le LocalStorage pour conserver vos simulations.
                 </p>
-                <div class="flex items-center gap-2 pt-1">
-                    <button onclick="acceptGdpr()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow transition active:scale-95">
+                <div class="flex items-center gap-2 pt-1 flex-wrap">
+                    <button onclick="acceptGdpr()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow transition">
                         Accepter & Continuer
                     </button>
-                    <button onclick="openGdprModal()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-slate-300 text-xs font-medium transition">
+                    <button onclick="openGdprModal()" class="px-3 py-2 rounded-xl bg-white/10 text-slate-300 text-xs font-medium transition border border-white/10">
                         En savoir plus
                     </button>
                 </div>
@@ -723,8 +1460,18 @@
             serafinYear: 2027,
             promoList: [],
             highContrast: false,
+            theme: 'dark',
 
             init() {
+                // Restore theme preference from LocalStorage
+                try {
+                    const savedTheme = localStorage.getItem('pilotesante_theme');
+                    this.theme = (savedTheme === 'light') ? 'light' : 'dark';
+                } catch (e) {
+                    this.theme = 'dark';
+                }
+                applyThemeUI(this.theme);
+
                 // Restore promo list from LocalStorage if available
                 const savedPromo = localStorage.getItem('pilotesante_promo');
                 if (savedPromo) {
@@ -745,8 +1492,114 @@
 
             savePromo() {
                 localStorage.setItem('pilotesante_promo', JSON.stringify(this.promoList));
+                renderExecutiveKpis();
             }
         };
+
+        /**
+         * THEME CONTROLLER (Obsidienne Polaire / Givre Céleste)
+         */
+        function applyThemeUI(mode) {
+            const root = document.documentElement;
+            const isLight = mode === 'light';
+            root.classList.toggle('light', isLight);
+            root.classList.toggle('dark', !isLight);
+            root.setAttribute('data-theme', isLight ? 'light' : 'dark');
+
+            const meta = document.getElementById('themeColorMeta');
+            if (meta) meta.setAttribute('content', isLight ? '#ecf1f8' : '#060911');
+
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (icon) icon.className = isLight ? 'fa-solid fa-moon text-indigo-500' : 'fa-solid fa-sun text-amber-400';
+            if (label) label.textContent = isLight ? 'Obsidienne' : 'Givre Céleste';
+
+            if (typeof threeScene !== 'undefined' && threeScene && threeScene.fog) {
+                threeScene.fog.color.setHex(isLight ? 0xeaf0f8 : 0x060911);
+            }
+        }
+
+        function toggleTheme() {
+            APP_STATE.theme = APP_STATE.theme === 'dark' ? 'light' : 'dark';
+            try {
+                localStorage.setItem('pilotesante_theme', APP_STATE.theme);
+            } catch (e) {}
+            applyThemeUI(APP_STATE.theme);
+            showToast(APP_STATE.theme === 'light' ? 'Thème Givre Céleste (Clair) activé' : 'Thème Obsidienne Polaire (Sombre) activé');
+        }
+
+        /**
+         * EXECUTIVE BENTO KPI STRIP (Admin Dashboard V45)
+         */
+        function renderExecutiveKpis() {
+            const strip = document.getElementById('executiveKpiStrip');
+            if (!strip) return;
+
+            const totalRecettes = APP_DATA.poles.reduce((sum, p) => {
+                const digits = String(p.recettes).replace(/[^\d]/g, '');
+                return sum + (parseInt(digits, 10) || 0);
+            }, 0);
+            const recettesM = (totalRecettes / 1000000).toFixed(1).replace('.', ',');
+
+            const kpis = [
+                {
+                    tone: 'cobalt',
+                    icon: 'fa-hospital',
+                    label: 'EMS & CH',
+                    value: `${APP_DATA.etablissements.length}`,
+                    unit: 'structures',
+                    sub: 'France & Suisse romande',
+                    targetTab: 'etablissements'
+                },
+                {
+                    tone: 'emerald',
+                    icon: 'fa-chart-pie',
+                    label: '5 Pôles RTC',
+                    value: `${recettesM}`,
+                    unit: 'M€',
+                    sub: 'Recettes CréA consolidées',
+                    targetTab: 'finances'
+                },
+                {
+                    tone: 'violet',
+                    icon: 'fa-clock',
+                    label: 'Base 1 ETP',
+                    value: '1 820',
+                    unit: 'h/an',
+                    sub: '151,67 h/mois · 365j',
+                    targetTab: 'rh'
+                },
+                {
+                    tone: 'amber',
+                    icon: 'fa-address-book',
+                    label: 'Réseau MES',
+                    value: `${APP_STATE.promoList.length}`,
+                    unit: 'contacts',
+                    sub: 'Stockage local sécurisé',
+                    targetTab: 'promo'
+                }
+            ];
+
+            strip.innerHTML = kpis.map((k, idx) => `
+                <button type="button" onclick="switchTab('${k.targetTab}')"
+                    class="bento-kpi bento-kpi--${k.tone} stagger-item flex flex-col justify-between gap-2.5 cursor-pointer"
+                    style="--i: ${idx}" aria-label="${k.label} : ${k.value} ${k.unit}">
+                    <div class="flex items-center justify-between gap-1.5 w-full relative z-10">
+                        <span class="text-[11px] font-bold uppercase tracking-wider bento-kpi-label">${k.label}</span>
+                        <span class="bento-kpi-icon shrink-0">
+                            <i class="fa-solid ${k.icon}"></i>
+                        </span>
+                    </div>
+                    <div class="relative z-10">
+                        <div class="bento-kpi-value text-2xl sm:text-[28px] font-extrabold leading-none flex items-baseline gap-1.5">
+                            <span class="kpi-tabular">${k.value}</span>
+                            <span class="text-xs font-semibold bento-kpi-label">${k.unit}</span>
+                        </div>
+                        <div class="text-[11px] bento-kpi-label mt-1.5 truncate">${k.sub}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
 
         /**
          * ====================================================================
@@ -759,35 +1612,43 @@
             APP_STATE.searchQuery = '';
             APP_STATE.filterCategory = 'ALL';
             renderNavigation();
-            renderMainContent();
+            renderMainContent(true);
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             // Initialize Three.js map if tab 6 selected
             if (tabId === 'carte3d') {
-                setTimeout(initThreeJsScene, 100);
+                setTimeout(initThreeJsScene, 120);
             }
         }
 
         function switchSubTab(parentTab, subTabId) {
             APP_STATE.subTabs[parentTab] = subTabId;
-            renderMainContent();
+            renderMainContent(true);
         }
 
         function renderNavigation() {
             const desktopNav = document.getElementById('desktopNav');
             const mobileNav = document.getElementById('mobileNav');
 
+            const shortLabels = {
+                etablissements: 'Étab.',
+                carriere: 'Carrière',
+                boiteoutils: 'Outils',
+                finances: 'Finances',
+                rh: 'RH',
+                carte3d: 'Carte 3D',
+                promo: 'Réseau'
+            };
+
             desktopNav.innerHTML = APP_DATA.tabs.map(tab => {
                 const isActive = APP_STATE.activeTab === tab.id;
                 return `
                     <button onclick="switchTab('${tab.id}')" role="tab" aria-selected="${isActive}"
-                        class="px-3.5 py-2.5 rounded-xl font-medium text-xs sm:text-sm flex items-center gap-3 transition-all duration-200 active:scale-95 text-left ${
-                            isActive
-                                ? 'bg-indigo-600/90 text-white shadow-lg shadow-indigo-600/30 border border-indigo-400/40 font-semibold'
-                                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        class="nav-pill px-3.5 py-2.5 font-medium text-xs sm:text-sm flex items-center gap-3 text-left ${
+                            isActive ? 'nav-pill--active font-semibold' : ''
                         }">
-                        <i class="fa-solid ${tab.icon} w-5 text-center ${isActive ? 'text-white' : 'text-slate-400'}"></i>
-                        <span>${tab.title}</span>
+                        <i class="fa-solid ${tab.icon} w-5 text-center ${isActive ? 'text-white' : 'opacity-70'}"></i>
+                        <span class="truncate">${tab.title}</span>
                     </button>
                 `;
             }).join('');
@@ -795,19 +1656,24 @@
             mobileNav.innerHTML = APP_DATA.tabs.map(tab => {
                 const isActive = APP_STATE.activeTab === tab.id;
                 return `
-                    <button onclick="switchTab('${tab.id}')" aria-label="${tab.title}"
-                        class="flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-150 ${
-                            isActive ? 'text-indigo-400 font-bold scale-105' : 'text-slate-400'
-                        }">
-                        <i class="fa-solid ${tab.icon} text-lg"></i>
-                        <span class="text-[9px] mt-1 font-medium leading-none">${tab.title.split(' ')[0]}</span>
+                    <button onclick="switchTab('${tab.id}')" role="tab" aria-selected="${isActive}" aria-label="${tab.title}"
+                        class="dock-item ${isActive ? 'dock-item--active' : ''}">
+                        <i class="fa-solid ${tab.icon} text-[15px]"></i>
+                        <span>${shortLabels[tab.id] || tab.title.split(' ')[0]}</span>
                     </button>
                 `;
             }).join('');
         }
 
-        function renderMainContent() {
+        function renderMainContent(animateView = false) {
             const container = document.getElementById('mainContent');
+
+            // Preserve search input focus when typing
+            const activeEl = document.activeElement;
+            const restoreSearch = activeEl && activeEl.tagName === 'INPUT' && activeEl.type === 'text';
+            const selStart = restoreSearch ? activeEl.selectionStart : null;
+            const selEnd = restoreSearch ? activeEl.selectionEnd : null;
+
             switch (APP_STATE.activeTab) {
                 case 'etablissements':
                     container.innerHTML = renderEtablissementsTab();
@@ -832,6 +1698,34 @@
                     break;
                 default:
                     container.innerHTML = `<div class="p-8 text-center text-slate-400">Module en cours d'initialisation...</div>`;
+            }
+
+            // Trigger fluid view transition only on explicit tab/sub-tab switch
+            if (animateView) {
+                container.classList.remove('view-enter');
+                void container.offsetWidth;
+                container.classList.add('view-enter');
+            }
+
+            // Ensure dynamic simulator outputs populate immediately
+            if (APP_STATE.activeTab === 'boiteoutils' && APP_STATE.subTabs.boiteoutils === '3e_flash') {
+                updateSerafinSim(APP_STATE.serafinYear);
+            }
+            if (APP_STATE.activeTab === 'finances' && APP_STATE.subTabs.finances === '4b_simulateurs') {
+                calculateEtpCost();
+            }
+
+            // Restore focus & caret position after live search re-render
+            if (restoreSearch) {
+                const input = container.querySelector('input[type="text"]');
+                if (input) {
+                    input.focus();
+                    try {
+                        if (selStart !== null && selEnd !== null) {
+                            input.setSelectionRange(selStart, selEnd);
+                        }
+                    } catch (e) {}
+                }
             }
         }
 
@@ -860,10 +1754,10 @@
                         </div>
                         <div class="w-full md:w-72">
                             <div class="relative">
-                                <i class="fa-solid fa-search absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                                <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                                 <input type="text" placeholder="Rechercher un établissement..." value="${APP_STATE.searchQuery}"
                                     oninput="APP_STATE.searchQuery = this.value; renderMainContent();"
-                                    class="w-full pl-9 pr-4 py-2 rounded-xl bg-white/10 text-white placeholder-slate-400 border border-white/15 text-xs focus:outline-none focus:border-indigo-400">
+                                    class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white/10 text-white placeholder-slate-400 border border-white/15 focus:outline-none focus:border-indigo-400">
                             </div>
                         </div>
                     </div>
@@ -889,7 +1783,7 @@
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
                                     <div class="flex items-center gap-3">
                                         <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-base shrink-0">
-                                            <i class="fa-solid ${item.id === 'suisse_ems' ? 'fa-flag-switzerland text-rose-400' : 'fa-building-hospital'}"></i>
+                                            <i class="fa-solid ${item.id === 'suisse_ems' ? 'fa-square-plus text-rose-400' : item.id === 'chu' ? 'fa-hospital' : item.id === 'ehpad' ? 'fa-heart-pulse' : item.id === 'ime' ? 'fa-graduation-cap' : item.id === 'smr' ? 'fa-wheelchair' : 'fa-house-medical'}"></i>
                                         </div>
                                         <div>
                                             <h3 class="text-base font-bold text-white">${item.name}</h3>
@@ -1548,7 +2442,7 @@ Espérant un avis favorable pour ces investissements majeurs au bénéfice des p
                         <div class="border-b border-white/10 pb-3">
                             <h3 class="text-base font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-calculator text-emerald-400"></i>
-                                Simulateur d'Impact Financier : Replacement Vacataires vs Absentéisme
+                                Simulateur d'Impact Financier : Remplacement Vacataires vs Absentéisme
                             </h3>
                             <p class="text-xs text-slate-300">Calculateur d'équivalent temps plein (1 ETP = 1820,04 h/an = 151,67 h/mois) et coût vacataire.</p>
                         </div>
@@ -1669,7 +2563,7 @@ Espérant un avis favorable pour ces investissements majeurs au bénéfice des p
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                             <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
-                                <div class="font-bold text-indigo-300">Trame de Roulement Type Analysee (Equipe Soins)</div>
+                                <div class="font-bold text-indigo-300">Trame de Roulement Type Analysée (Équipe Soins)</div>
                                 <ul class="space-y-1 text-slate-300 font-mono text-[11px]">
                                     <li>• Matin (7h00 - 14h30) : 7h00 net (30 min pause)</li>
                                     <li>• Soir (14h00 - 21h30) : 7h00 net (30 min pause)</li>
@@ -1732,7 +2626,7 @@ Espérant un avis favorable pour ces investissements majeurs au bénéfice des p
                     </div>
 
                     <!-- 3D CANVAS CONTAINER -->
-                    <div class="relative w-full h-[500px] rounded-2xl overflow-hidden border border-white/15 bg-black/60 shadow-inner">
+                    <div class="three-stage relative w-full h-[380px] sm:h-[500px] rounded-2xl overflow-hidden">
                         <canvas id="threeCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
                         
                         <!-- OVERLAY CONTROL INSTRUCTIONS -->
@@ -1745,22 +2639,29 @@ Espérant un avis favorable pour ces investissements majeurs au bénéfice des p
         }
 
         let threeScene, threeCamera, threeRenderer, threeNodes = [];
+        let threeAnimFrame = null;
         function initThreeJsScene() {
             const canvas = document.getElementById('threeCanvas');
             if (!canvas || typeof THREE === 'undefined') return;
 
-            const width = canvas.clientWidth;
-            const height = canvas.clientHeight;
+            if (threeAnimFrame) {
+                cancelAnimationFrame(threeAnimFrame);
+                threeAnimFrame = null;
+            }
+
+            const width = Math.max(canvas.clientWidth, 280);
+            const height = Math.max(canvas.clientHeight, 320);
 
             threeScene = new THREE.Scene();
-            threeScene.fog = new THREE.FogExp2(0x0b0f19, 0.03);
+            const isLight = APP_STATE.theme === 'light';
+            threeScene.fog = new THREE.FogExp2(isLight ? 0xeaf0f8 : 0x060911, 0.028);
 
             threeCamera = new THREE.PerspectiveCamera(60, width / height, 0.1, 1000);
-            threeCamera.position.set(0, 0, 18);
+            threeCamera.position.set(0, 0, width < 520 ? 22 : 18);
 
             threeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-            threeRenderer.setSize(width, height);
-            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            threeRenderer.setSize(width, height, false);
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
             // Central Node (Dirigeant)
             const centerGeo = new THREE.SphereGeometry(1.4, 32, 32);
@@ -1790,12 +2691,12 @@ Espérant un avis favorable pour ces investissements majeurs au bénéfice des p
                 // Connection line to center
                 const points = [new THREE.Vector3(0,0,0), new THREE.Vector3(...d.pos)];
                 const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
-                const lineMat = new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.4 });
+                const lineMat = new THREE.LineBasicMaterial({ color: isLight ? 0x64748b : 0x475569, transparent: true, opacity: 0.45 });
                 const line = new THREE.Line(lineGeo, lineMat);
                 threeScene.add(line);
             });
 
-            // Mouse orbit controls standard JS implementation
+            // Pointer/Touch orbit controls
             let isDragging = false;
             let previousMousePosition = { x: 0, y: 0 };
 
@@ -1810,14 +2711,32 @@ Espérant un avis favorable pour ces investissements majeurs au bénéfice des p
                     x: e.clientX - previousMousePosition.x,
                     y: e.clientY - previousMousePosition.y
                 };
-
                 threeScene.rotation.y += deltaMove.x * 0.005;
                 threeScene.rotation.x += deltaMove.y * 0.005;
-
                 previousMousePosition = { x: e.clientX, y: e.clientY };
             });
 
             window.addEventListener('mouseup', () => { isDragging = false; });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const deltaMove = {
+                    x: e.touches[0].clientX - previousMousePosition.x,
+                    y: e.touches[0].clientY - previousMousePosition.y
+                };
+                threeScene.rotation.y += deltaMove.x * 0.006;
+                threeScene.rotation.x += deltaMove.y * 0.006;
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+
+            canvas.addEventListener('touchend', () => { isDragging = false; }, { passive: true });
 
             // Raycaster Click Picking
             const raycaster = new THREE.Raycaster();
@@ -1825,8 +2744,8 @@ Espérant un avis favorable pour ces investissements majeurs au bénéfice des p
 
             canvas.addEventListener('click', (e) => {
                 const rect = canvas.getBoundingClientRect();
-                mouse.x = ((e.clientX - rect.left) / canvas.width) * 2 - 1;
-                mouse.y = -((e.clientY - rect.top) / canvas.height) * 2 + 1;
+                mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
                 raycaster.setFromCamera(mouse, threeCamera);
                 const intersects = raycaster.intersectObjects(threeNodes);
@@ -1838,9 +2757,10 @@ Espérant un avis favorable pour ces investissements majeurs au bénéfice des p
             });
 
             function animate3D() {
-                requestAnimationFrame(animate3D);
-                centerMesh.rotation.y += 0.005;
-                threeNodes.forEach(n => { n.rotation.x += 0.01; });
+                if (!document.getElementById('threeCanvas')) return;
+                threeAnimFrame = requestAnimationFrame(animate3D);
+                centerMesh.rotation.y += 0.004;
+                threeNodes.forEach(n => { n.rotation.x += 0.008; });
                 threeRenderer.render(threeScene, threeCamera);
             }
             animate3D();
@@ -2094,6 +3014,7 @@ export async function syncPromoNetwork(member) {
         function toggleHighContrast() {
             APP_STATE.highContrast = !APP_STATE.highContrast;
             document.body.classList.toggle('high-contrast', APP_STATE.highContrast);
+            document.documentElement.classList.toggle('high-contrast', APP_STATE.highContrast);
             showToast(APP_STATE.highContrast ? "Mode Contrôle Accessibilité (WCAG AAA) Activé" : "Mode Standard Liquid Glass Activé");
         }
 
@@ -2101,8 +3022,14 @@ export async function syncPromoNetwork(member) {
          * GENERAL UTILS (MODAL & TOAST)
          */
         function showModal(contentHtml) {
+            const overlay = document.getElementById('modalOverlay');
+            const card = document.getElementById('modalCard');
             document.getElementById('modalContent').innerHTML = contentHtml;
-            document.getElementById('modalOverlay').classList.remove('hidden');
+            overlay.classList.remove('hidden', 'modal-backdrop-enter');
+            card.classList.remove('modal-animate-enter');
+            void card.offsetWidth;
+            overlay.classList.add('modal-backdrop-enter');
+            card.classList.add('modal-animate-enter');
         }
 
         function closeModal() {
@@ -2111,10 +3038,15 @@ export async function syncPromoNetwork(member) {
 
         function showToast(msg) {
             const toast = document.createElement('div');
-            toast.className = 'fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-2xl border border-indigo-400 modal-animate-enter';
-            toast.innerText = msg;
+            toast.className = 'toast-glass toast-animate-enter fixed z-50 px-4 py-2.5 rounded-2xl text-xs font-semibold flex items-center gap-2 max-w-[92vw]';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i><span class="truncate">${msg}</span>`;
             document.body.appendChild(toast);
-            setTimeout(() => { toast.remove(); }, 3000);
+            setTimeout(() => {
+                toast.style.transition = 'opacity 280ms var(--ease-apple), translate 280ms var(--ease-apple)';
+                toast.style.opacity = '0';
+                toast.style.translate = '0 6px';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
         }
 
         /**
@@ -2122,8 +3054,9 @@ export async function syncPromoNetwork(member) {
          */
         window.onload = function() {
             APP_STATE.init();
+            renderExecutiveKpis();
             renderNavigation();
-            renderMainContent();
+            renderMainContent(true);
 
             // Keyboard accessibility (Esc to close modal)
             window.addEventListener('keydown', (e) => {

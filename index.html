@@ -896,7 +896,6 @@
 
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.gstatic.com https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://apis.google.com https://guilitkaludevi-creator.github.io; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://guilitkaludevi-creator.github.io; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://guilitkaludevi-creator.github.io https://www.data.gouv.fr https://base-donnees-publique.medicaments.gouv.fr; object-src 'none'; base-uri 'self';">
-  <link rel="stylesheet" href="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/glassy-sidebar.css">
 </head>
 <body class="min-h-full flex flex-col relative selection:bg-indigo-500/30 selection:text-white">
 
@@ -3071,7 +3070,25 @@ export async function syncPromoNetwork(member) {
 
   <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/app-resilience.js"></script>
   <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/bdpm-client.js"></script>
-  <script defer src="https://guilitkaludevi-creator.github.io/bdpm-open-api/client/glassy-sidebar.js"></script>
-  <script>window.addEventListener("DOMContentLoaded",function(){if(window.GlassySidebar)window.GlassySidebar.init({"title": "PiloteSanté v2", "subtitle": "BDPM · Direction EMS", "initials": "PS", "enableBdpm": true, "expanded": false, "items": [{"icon": "🏠", "label": "Tableau de bord", "selector": "main, #app, body"}]});});</script>
+
+  <button id="bdpm-fab" type="button" aria-label="Ouvrir le référentiel médicaments BDPM (Alt+M)" title="BDPM Médicaments (Alt+M)" style="position:fixed;bottom:18px;right:18px;z-index:9000;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.45);background:rgba(2,132,199,0.92);color:#fff;font:600 12.5px/1 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 8px 24px -6px rgba(2,132,199,0.55);backdrop-filter:blur(12px);cursor:pointer;">💊 BDPM</button>
+  <script>
+    (function () {
+      var fab = document.getElementById("bdpm-fab");
+      if (!fab) return;
+      function openBdpm() {
+        if (window.BDPMClient && typeof window.BDPMClient.openBdpmModal === "function") {
+          window.BDPMClient.openBdpmModal();
+        }
+      }
+      fab.addEventListener("click", openBdpm);
+      document.addEventListener("keydown", function (e) {
+        if (e.altKey && e.key.toLowerCase() === "m") {
+          e.preventDefault();
+          openBdpm();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
